@@ -1,0 +1,36 @@
+<!-- quanlytour/templates/quanlytour/danh_sach_tour.html -->
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách Tour Du Lịch</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        .tour-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+        h2 { color: #333; }
+        p { color: #666; }
+    </style>
+</head>
+<body>
+
+    <h1>Chào mừng đến với Smart Tour Planner!</h1>
+    <h2>Đây là danh sách các tour hiện có:</h2>
+
+    <hr>
+
+    {% if danh_sach %}
+        {% for tour in danh_sach %}
+            <div class="tour-item">
+                <h2>{{ tour.ten_tour }}</h2>
+                <p><strong>Địa điểm:</strong> {{ tour.id_dia_diem.ten_dia_diem }}</p>
+                <p><strong>Giá:</strong> {{ tour.gia_tour }} VNĐ</p>
+                <p><strong>Số ngày:</strong> {{ tour.so_ngay_di }} ngày</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Hiện tại chưa có tour nào để hiển thị.</p>
+    {% endif %}
+
+</body>
+</html>
