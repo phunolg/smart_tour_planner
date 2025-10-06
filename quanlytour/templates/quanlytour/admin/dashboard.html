@@ -1,0 +1,246 @@
+{% extends 'quanlytour/shared/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Smart Tour Planner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1><i class="fas fa-tachometer-alt"></i> Dashboard Quản Trị</h1>
+    <div class="breadcrumb">
+        <span>Dashboard</span>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card tours">
+        <div class="stat-icon">
+            <i class="fas fa-map-marked-alt"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-number">{{ total_tours }}</div>
+            <div class="stat-label">Tổng Tours</div>
+        </div>
+    </div>
+    
+    <div class="stat-card users">
+        <div class="stat-icon">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-number">{{ total_users }}</div>
+            <div class="stat-label">Khách hàng</div>
+        </div>
+    </div>
+    
+    <div class="stat-card bookings">
+        <div class="stat-icon">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-number">{{ total_bookings }}</div>
+            <div class="stat-label">Tổng đặt tour</div>
+        </div>
+    </div>
+    
+    <div class="stat-card revenue">
+        <div class="stat-icon">
+            <i class="fas fa-money-bill-wave"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-number">{{ total_revenue|floatformat:0 }}</div>
+            <div class="stat-label">Doanh thu (VNĐ)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="charts-row">
+    <div class="chart-container">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-line"></i> Thống kê 6 tháng gần đây</h3>
+        </div>
+        <div class="chart-body">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Content Row -->
+<div class="content-row">
+    <!-- Top Tours -->
+    <div class="content-card">
+        <div class="card-header">
+            <h3><i class="fas fa-star"></i> Top Tours được đặt nhiều</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tour</th>
+                            <th>Lượt đặt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tour in top_tours %}
+                        <tr>
+                            <td>
+                                <div class="tour-info">
+                                    <strong>{{ tour.ten_tour }}</strong>
+                                    <small>{{ tour.id_dia_diem.ten_dia_diem|default:"Chưa có địa điểm" }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-primary">{{ tour.booking_count }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center">Chưa có dữ liệu</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="content-card">
+        <div class="card-header">
+            <h3><i class="fas fa-clock"></i> Đơn hàng gần đây</h3>
+            <a href="{% url 'admin_quan_ly_don_hang' %}" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+        </div>
+        <div class="card-body">
+            <div class="booking-list">
+                {% for booking in recent_bookings %}
+                <div class="booking-item">
+                    <div class="booking-info">
+                        <strong>{{ booking.id_nguoi_dung.ho_va_ten }}</strong>
+                        <small>{{ booking.id_tour.ten_tour }}</small>
+                        <div class="booking-meta">
+                            <span class="booking-date">{{ booking.ngay_dat|date:"d/m/Y H:i" }}</span>
+                            <span class="booking-amount">{{ booking.tong_thanh_tien|floatformat:0 }} VNĐ</span>
+                        </div>
+                    </div>
+                    <div class="booking-status">
+                        <span class="status-badge status-{{ booking.trang_thai }}">
+                            {% if booking.trang_thai == 'cho_xac_nhan' %}
+                                Chờ xác nhận
+                            {% elif booking.trang_thai == 'da_xac_nhan' %}
+                                Đã xác nhận
+                            {% elif booking.trang_thai == 'da_huy' %}
+                                Đã hủy
+                            {% elif booking.trang_thai == 'hoan_thanh' %}
+                                Hoàn thành
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted">
+                    <i class="fas fa-inbox fa-2x"></i>
+                    <p>Chưa có đơn hàng nào</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <h3><i class="fas fa-bolt"></i> Thao tác nhanh</h3>
+    <div class="action-buttons">
+        <a href="{% url 'admin_them_tour' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Thêm Tour mới
+        </a>
+        <a href="{% url 'admin_quan_ly_don_hang' %}?status=cho_xac_nhan" class="btn btn-warning">
+            <i class="fas fa-exclamation-circle"></i> Đơn chờ xác nhận ({{ pending_bookings }})
+        </a>
+        <a href="{% url 'admin_bao_cao_thong_ke' %}" class="btn btn-info">
+            <i class="fas fa-chart-bar"></i> Xem báo cáo chi tiết
+        </a>
+        <a href="{% url 'admin_quan_ly_nguoi_dung' %}" class="btn btn-primary">
+            <i class="fas fa-users-cog"></i> Quản lý người dùng
+        </a>
+    </div>
+</div>
+
+<script>
+// Monthly Chart
+const monthlyData = {{ monthly_stats|safe }};
+const ctx = document.getElementById('monthlyChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: monthlyData.map(item => item.month),
+        datasets: [{
+            label: 'Số đơn đặt',
+            data: monthlyData.map(item => item.bookings),
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+            tension: 0.4,
+            yAxisID: 'y'
+        }, {
+            label: 'Doanh thu (triệu VNĐ)',
+            data: monthlyData.map(item => item.revenue / 1000000),
+            borderColor: '#e74c3c',
+            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+            tension: 0.4,
+            yAxisID: 'y1'
+        }]
+    },
+    options: {
+        responsive: true,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        scales: {
+            x: {
+                display: true,
+                title: {
+                    display: true,
+                    text: 'Tháng'
+                }
+            },
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                title: {
+                    display: true,
+                    text: 'Số đơn đặt'
+                }
+            },
+            y1: {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                title: {
+                    display: true,
+                    text: 'Doanh thu (triệu VNĐ)'
+                },
+                grid: {
+                    drawOnChartArea: false,
+                },
+            }
+        },
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
