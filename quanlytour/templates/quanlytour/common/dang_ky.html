@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng ký{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4 text-primary">📝 Đăng ký tài khoản</h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Họ và tên -->
+                    <div class="mb-3">
+                        <label for="ho_va_ten" class="form-label">Họ và tên</label>
+                        <input type="text" class="form-control" id="ho_va_ten" name="ho_va_ten" placeholder="Nguyễn Văn A" required>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" required>
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="mb-3">
+                        <label for="mat_khau" class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-control" id="mat_khau" name="mat_khau" placeholder="••••••••" required>
+                    </div>
+
+                    <!-- Số điện thoại -->
+                    <div class="mb-3">
+                        <label for="so_dien_thoai" class="form-label">Số điện thoại</label>
+                        <input type="text" class="form-control" id="so_dien_thoai" name="so_dien_thoai" placeholder="0123456789">
+                    </div>
+
+                    <!-- Nút đăng ký -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">✅ Đăng ký</button>
+                    </div>
+                </form>
+
+                <!-- Link điều hướng -->
+                <p class="text-center mt-3">
+                    Đã có tài khoản? <a href="{% url 'dang_nhap' %}">Đăng nhập ngay</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Nút quay về -->
+        <div class="text-center mt-3">
+            <a href="{% url 'danh_sach_tour' %}" class="btn btn-outline-secondary">← Quay về Trang chủ</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

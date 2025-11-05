@@ -1,0 +1,87 @@
+{% extends 'quanlytour/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Sửa Tour{% else %}Thêm Tour mới{% endif %}{% endblock %}
+
+{% block page_title %}{% if form.instance.pk %}Sửa Tour: {{ form.instance.ten_tour }}{% else %}Thêm Tour mới{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Thông tin Tour</h6>
+    </div>
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label for="{{ form.ten_tour.id_for_label }}" class="form-label">{{ form.ten_tour.label }}</label>
+                        {{ form.ten_tour }}
+                        {% if form.ten_tour.errors %}<div class="invalid-feedback d-block">{{ form.ten_tour.errors.as_text }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.mo_ta_chi_tiet.id_for_label }}" class="form-label">{{ form.mo_ta_chi_tiet.label }}</label>
+                        {{ form.mo_ta_chi_tiet }}
+                        {% if form.mo_ta_chi_tiet.errors %}<div class="invalid-feedback d-block">{{ form.mo_ta_chi_tiet.errors.as_text }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.lich_trinh.id_for_label }}" class="form-label">{{ form.lich_trinh.label }}</label>
+                        {{ form.lich_trinh }}
+                        {% if form.lich_trinh.errors %}<div class="invalid-feedback d-block">{{ form.lich_trinh.errors.as_text }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.gia_tour.id_for_label }}" class="form-label">{{ form.gia_tour.label }}</label>
+                        <div class="input-group">
+                            {{ form.gia_tour }}
+                            <span class="input-group-text">VNĐ</span>
+                        </div>
+                        {% if form.gia_tour.errors %}<div class="invalid-feedback d-block">{{ form.gia_tour.errors.as_text }}</div>{% endif %}
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label for="{{ form.so_ngay_di.id_for_label }}" class="form-label">{{ form.so_ngay_di.label }}</label>
+                            {{ form.so_ngay_di }}
+                            {% if form.so_ngay_di.errors %}<div class="invalid-feedback d-block">{{ form.so_ngay_di.errors.as_text }}</div>{% endif %}
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label for="{{ form.so_cho_toi_da.id_for_label }}" class="form-label">{{ form.so_cho_toi_da.label }}</label>
+                            {{ form.so_cho_toi_da }}
+                            {% if form.so_cho_toi_da.errors %}<div class="invalid-feedback d-block">{{ form.so_cho_toi_da.errors.as_text }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.ngay_khoi_hanh.id_for_label }}" class="form-label">{{ form.ngay_khoi_hanh.label }}</label>
+                        {{ form.ngay_khoi_hanh }}
+                        {% if form.ngay_khoi_hanh.errors %}<div class="invalid-feedback d-block">{{ form.ngay_khoi_hanh.errors.as_text }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.id_loai_tour.id_for_label }}" class="form-label">{{ form.id_loai_tour.label }}</label>
+                        {{ form.id_loai_tour }}
+                        {% if form.id_loai_tour.errors %}<div class="invalid-feedback d-block">{{ form.id_loai_tour.errors.as_text }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.id_dia_diem.id_for_label }}" class="form-label">{{ form.id_dia_diem.label }}</label>
+                        {{ form.id_dia_diem }}
+                        {% if form.id_dia_diem.errors %}<div class="invalid-feedback d-block">{{ form.id_dia_diem.errors.as_text }}</div>{% endif %}
+                    </div>
+                     <div class="mb-3">
+                        <label for="{{ form.url_hinh_anh.id_for_label }}" class="form-label">{{ form.url_hinh_anh.label }}</label>
+                        {{ form.url_hinh_anh }}
+                        {% if form.url_hinh_anh.errors %}<div class="invalid-feedback d-block">{{ form.url_hinh_anh.errors.as_text }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-end">
+                <a href="{% url 'admin_tour_list' %}" class="btn btn-secondary me-2">Quay lại</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Lưu thay đổi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,10 +1,7 @@
-# quanlytour/urls.py
-
-from django.urls import path
-from . import views  # Import file views.py từ cùng thư mục
+from django.urls import path, include
 
 urlpatterns = [
-    # Khi người dùng truy cập vào đường dẫn gốc của app,
-    # gọi hàm views.danh_sach_tour
-    path('', views.danh_sach_tour, name='trang-chu'),
+    path('manage/', include('quanlytour.urls_admin')),
+    path('customer/', include('quanlytour.urls_customer')),
+    path('', include('quanlytour.urls_common')),
 ]

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4 text-primary">🔑 Đăng nhập</h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="example@gmail.com" required>
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="mb-3">
+                        <label for="mat_khau" class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-control" id="mat_khau" name="mat_khau" placeholder="••••••••" required>
+                    </div>
+
+                    <!-- Nút đăng nhập -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Đăng nhập</button>
+                    </div>
+                </form>
+
+                <!-- Link điều hướng -->
+                <p class="text-center mt-3">
+                    Bạn chưa có tài khoản?
+                    <a href="{% url 'dang_ky' %}">Đăng ký ngay</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Nút quay về -->
+        <div class="text-center mt-3">
+            <a href="{% url 'danh_sach_tour' %}" class="btn btn-outline-secondary">← Quay về Trang chủ</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

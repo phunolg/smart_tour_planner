@@ -1,0 +1,58 @@
+{% extends 'quanlytour/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Quản lý Tour{% endblock %}
+
+{% block page_title %}Quản lý Tour{% endblock %}
+
+{% block content %}
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách Tour</h6>
+        <a href="{% url 'admin_tour_create' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-2"></i>Thêm Tour mới
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên Tour</th>
+                        <th>Loại Tour</th>
+                        <th>Địa điểm</th>
+                        <th>Giá (VNĐ)</th>
+                        <th>Ngày khởi hành</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tour in tours %}
+                    <tr>
+                        <td>{{ tour.id_tour }}</td>
+                        <td>{{ tour.ten_tour }}</td>
+                        <td>{{ tour.id_loai_tour.ten_loai_tour }}</td>
+                        <td>{{ tour.id_dia_diem.ten_dia_diem }}</td>
+                        <td>{{ tour.gia_tour|floatformat:"0" }}</td>
+                        <td>{{ tour.ngay_khoi_hanh|date:"d/m/Y" }}</td>
+                        <td class="text-center">
+                            <a href="{% url 'admin_tour_update' tour.id_tour %}" class="btn btn-warning btn-sm me-1">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'admin_tour_delete' tour.id_tour %}" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">Không có tour nào.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

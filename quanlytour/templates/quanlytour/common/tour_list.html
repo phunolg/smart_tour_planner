@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Danh sách Tour</title>
+</head>
+<body>
+    <h1>Danh sách Tour</h1>
+    <form method="get">
+        <input type="text" name="q" placeholder="Tìm kiếm tour..." value="{{ query }}">
+        <button type="submit">Tìm kiếm</button>
+    </form>
+    <table border="1">
+        <tr>
+            <th>Tên Tour</th>
+            <th>Loại Tour</th>
+            <th>Địa điểm</th>
+            <th>Giá</th>
+            <th>Ngày khởi hành</th>
+        </tr>
+        {% for tour in tours %}
+        <tr>
+            <td>{{ tour.ten_tour }}</td>
+            <td>{{ tour.id_loai_tour.ten_loai_tour }}</td>
+            <td>{{ tour.id_dia_diem.ten_dia_diem }}</td>
+            <td>{{ tour.gia_tour }}</td>
+            <td>{{ tour.ngay_khoi_hanh }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Không có tour nào phù hợp.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

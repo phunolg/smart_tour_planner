@@ -1,0 +1,402 @@
+{% extends 'quanlytour/admin/admin_base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Quản lý Đơn hàng{% endblock %}
+
+{% block page_title %}Quản lý Đơn hàng{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<style>
+.btn-group-sm .btn {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.status-cell .btn-group {
+    white-space: nowrap;
+}
+
+.status-cell .btn {
+    min-width: auto;
+}
+
+.status-cell .btn i {
+    font-size: 0.7rem;
+}
+</style>
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách Đơn hàng</h6>
+        <a href="{% url 'admin_order_create' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-2"></i>Thêm Đơn hàng mới
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Khách hàng</th>
+                        <th>Tour</th>
+                        <th class="text-center">Số lượng</th>
+                        <th>Tổng tiền (VNĐ)</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr id="order-row-{{ order.id_dat_tour }}">
+                        <td>{{ order.id_dat_tour }}</td>
+                        <td>{{ order.id_nguoi_dung.ho_va_ten }}</td>
+                        <td>{{ order.id_tour.ten_tour }}</td>
+                        <td class="text-center">{{ order.so_luong_khach }}</td>
+                        <td>{{ order.tong_thanh_tien|floatformat:"0"|intcomma }}</td>
+                        <td class="text-center status-cell">
+                            {% with trang_thai=order.trang_thai %}
+                                {% if trang_thai == 'cho_xac_nhan' %}
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button class="btn btn-warning btn-sm action-btn"
+                                                data-action="confirm"
+                                                data-order-id="{{ order.id_dat_tour }}"
+                                                data-customer-name="{{ order.id_nguoi_dung.ho_va_ten }}"
+                                                data-tour-name="{{ order.id_tour.ten_tour }}"
+                                                data-quantity="{{ order.so_luong_khach }}"
+                                                data-total="{{ order.tong_thanh_tien|floatformat:'0'|intcomma }}">
+                                            <i class="fas fa-check me-1"></i> Xác nhận
+                                        </button>
+                                        <button class="btn btn-danger btn-sm action-btn"
+                                                data-action="cancel"
+                                                data-order-id="{{ order.id_dat_tour }}"
+                                                data-customer-name="{{ order.id_nguoi_dung.ho_va_ten }}"
+                                                data-tour-name="{{ order.id_tour.ten_tour }}"
+                                                data-quantity="{{ order.so_luong_khach }}"
+                                                data-total="{{ order.tong_thanh_tien|floatformat:'0'|intcomma }}">
+                                            <i class="fas fa-times me-1"></i> Hủy
+                                        </button>
+                                    </div>
+                                {% elif trang_thai == 'da_xac_nhan' %}
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button class="btn btn-success btn-sm action-btn"
+                                                data-action="complete"
+                                                data-order-id="{{ order.id_dat_tour }}"
+                                                data-customer-name="{{ order.id_nguoi_dung.ho_va_ten }}"
+                                                data-tour-name="{{ order.id_tour.ten_tour }}"
+                                                data-quantity="{{ order.so_luong_khach }}"
+                                                data-total="{{ order.tong_thanh_tien|floatformat:'0'|intcomma }}">
+                                            <i class="fas fa-check-double me-1"></i> Hoàn thành
+                                        </button>
+                                        <button class="btn btn-danger btn-sm action-btn"
+                                                data-action="cancel"
+                                                data-order-id="{{ order.id_dat_tour }}"
+                                                data-customer-name="{{ order.id_nguoi_dung.ho_va_ten }}"
+                                                data-tour-name="{{ order.id_tour.ten_tour }}"
+                                                data-quantity="{{ order.so_luong_khach }}"
+                                                data-total="{{ order.tong_thanh_tien|floatformat:'0'|intcomma }}">
+                                            <i class="fas fa-times me-1"></i> Hủy
+                                        </button>
+                                    </div>
+                                {% elif trang_thai == 'hoan_thanh' %}
+                                    <div class="d-flex justify-content-center">
+                                        <button class="btn btn-success btn-sm action-btn"
+                                                data-action="view_history"
+                                                data-order-id="{{ order.id_dat_tour }}"
+                                                data-customer-name="{{ order.id_nguoi_dung.ho_va_ten }}"
+                                                data-tour-name="{{ order.id_tour.ten_tour }}"
+                                                data-quantity="{{ order.so_luong_khach }}"
+                                                data-total="{{ order.tong_thanh_tien|floatformat:'0'|intcomma }}">
+                                            <i class="fas fa-check-circle me-1"></i> Hoàn thành
+                                        </button>
+                                    </div>
+                                {% elif trang_thai == 'da_huy' %}
+                                    <div class="d-flex justify-content-center">
+                                        <button class="btn btn-danger btn-sm action-btn"
+                                                data-action="view_history"
+                                                data-order-id="{{ order.id_dat_tour }}"
+                                                data-customer-name="{{ order.id_nguoi_dung.ho_va_ten }}"
+                                                data-tour-name="{{ order.id_tour.ten_tour }}"
+                                                data-quantity="{{ order.so_luong_khach }}"
+                                                data-total="{{ order.tong_thanh_tien|floatformat:'0'|intcomma }}">
+                                            <i class="fas fa-times-circle me-1"></i> Đã hủy
+                                        </button>
+                                    </div>
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ order.get_trang_thai_display }}</span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'admin_order_update' order.id_dat_tour %}" class="btn btn-warning btn-sm me-1" title="Sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'admin_order_delete' order.id_dat_tour %}" class="btn btn-danger btn-sm" title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">Không có đơn hàng nào.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Action Modal -->
+<div class="modal fade" id="actionModal" tabindex="-1" aria-labelledby="actionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="actionModalLabel"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="actionModalBody">
+        <!-- Content will be injected by JavaScript -->
+      </div>
+      <div class="modal-footer" id="actionModalFooter">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <!-- Action button will be injected by JavaScript -->
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    console.log("DOM fully loaded and parsed.");
+
+    // Function to get CSRF token from cookies
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Get CSRF token from multiple sources
+    let csrftoken = getCookie('csrftoken');
+    if (!csrftoken) {
+        const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (csrfInput) {
+            csrftoken = csrfInput.value;
+        }
+    }
+    console.log("CSRF Token:", csrftoken ? 'Found' : 'Not Found');
+
+    const actionModalEl = document.getElementById('actionModal');
+    if (!actionModalEl) {
+        console.error("CRITICAL: Modal element #actionModal not found.");
+        return;
+    }
+    const actionModal = new bootstrap.Modal(actionModalEl);
+    console.log("Bootstrap Modal initialized.");
+
+    const modalTitle = document.getElementById('actionModalLabel');
+    const modalBody = document.getElementById('actionModalBody');
+    const modalFooter = document.getElementById('actionModalFooter');
+    const tableBody = document.querySelector("#dataTable tbody");
+
+    if (!tableBody) {
+        console.error("CRITICAL: Table body '#dataTable tbody' not found.");
+        return;
+    }
+
+    console.log("Attaching event listener to table body.");
+    tableBody.addEventListener('click', function(event) {
+        console.log("Click detected inside table body.");
+        const target = event.target.closest('.action-btn');
+
+        if (!target) {
+            console.log("Click was not on an .action-btn element.");
+            return;
+        }
+
+        console.log("Action button clicked:", target);
+        const action = target.dataset.action;
+        const orderId = target.dataset.orderId;
+        console.log(`Action: ${action}, Order ID: ${orderId}`);
+
+        // Clear previous modal state
+        const existingActionButton = modalFooter.querySelector('#modalActionBtn');
+        if (existingActionButton) {
+            existingActionButton.remove();
+        }
+
+        if (action === 'view_history') {
+            handleViewHistory(orderId);
+        } else if (action === 'confirm' || action === 'complete' || action === 'cancel') {
+            handleActionConfirm(target, action, orderId);
+        }
+    });
+
+    function handleViewHistory(orderId) {
+        const url = `/manage/orders/${orderId}/action-details/`;
+        console.log("Fetching history from:", url);
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                console.log("History data received:", data);
+                modalTitle.textContent = `Lịch sử Đơn hàng #${orderId}`;
+                if (data.error) {
+                    modalBody.innerHTML = `<p class="text-danger">${data.error}</p>`;
+                } else {
+                    modalBody.innerHTML = `
+                        <p><strong>Hành động:</strong> ${data.message}</p>
+                        <p><strong>Thực hiện bởi:</strong> ${data.user}</p>
+                        <p><strong>Thời gian:</strong> ${data.time}</p>
+                    `;
+                }
+                actionModal.show();
+            })
+            .catch(error => console.error('Error fetching history:', error));
+    }
+
+    function handleActionConfirm(button, action, orderId) {
+        console.log("Preparing confirmation modal for action:", action);
+        const customerName = button.dataset.customerName;
+        const tourName = button.dataset.tourName;
+        const quantity = button.dataset.quantity;
+        const total = button.dataset.total;
+
+        let title = '';
+        let actionButtonHtml = '';
+        let url = '';
+        let btnClass = '';
+        let btnText = '';
+
+        if (action === 'confirm') {
+            title = `Xác nhận Đơn hàng #${orderId}`;
+            btnClass = 'btn-primary';
+            btnText = 'Xác nhận';
+            url = `/manage/orders/${orderId}/confirm/`;
+        } else if (action === 'complete') {
+            title = `Hoàn thành Đơn hàng #${orderId}`;
+            btnClass = 'btn-success';
+            btnText = 'Hoàn thành';
+            url = `/manage/orders/${orderId}/complete/`;
+        } else if (action === 'cancel') {
+            title = `Hủy Đơn hàng #${orderId}`;
+            btnClass = 'btn-danger';
+            btnText = 'Hủy đơn hàng';
+            url = `/manage/orders/${orderId}/cancel/`;
+        }
+
+        console.log("Modal details:", {title, url});
+
+        modalTitle.textContent = title;
+        
+        if (action === 'cancel') {
+            modalBody.innerHTML = `
+                <p>Vui lòng kiểm tra thông tin và nhập lý do hủy:</p>
+                <ul class="list-group mb-3">
+                    <li class="list-group-item"><strong>Khách hàng:</strong> ${customerName}</li>
+                    <li class="list-group-item"><strong>Tour:</strong> ${tourName}</li>
+                    <li class="list-group-item"><strong>Số lượng:</strong> ${quantity}</li>
+                    <li class="list-group-item"><strong>Tổng tiền:</strong> ${total} VNĐ</li>
+                </ul>
+                <div class="mb-3">
+                    <label for="cancelReason" class="form-label"><strong>Lý do hủy:</strong></label>
+                    <textarea class="form-control" id="cancelReason" rows="3" placeholder="Nhập lý do hủy đơn hàng..."></textarea>
+                </div>
+            `;
+        } else {
+            modalBody.innerHTML = `
+                <p>Vui lòng kiểm tra thông tin trước khi thực hiện:</p>
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>Khách hàng:</strong> ${customerName}</li>
+                    <li class="list-group-item"><strong>Tour:</strong> ${tourName}</li>
+                    <li class="list-group-item"><strong>Số lượng:</strong> ${quantity}</li>
+                    <li class="list-group-item"><strong>Tổng tiền:</strong> ${total} VNĐ</li>
+                </ul>
+            `;
+        }
+        modalFooter.insertAdjacentHTML('beforeend', `<button type="button" class="btn ${btnClass}" id="modalActionBtn">${btnText}</button>`);
+
+        const modalActionBtn = document.getElementById('modalActionBtn');
+        modalActionBtn.addEventListener('click', function() {
+            console.log("Modal action button clicked. Sending POST to:", url);
+            this.disabled = true;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang xử lý...';
+
+            // Always use FormData to ensure CSRF token is sent properly
+            const formData = new FormData();
+            formData.append('csrfmiddlewaretoken', csrftoken);
+            
+            if (action === 'cancel') {
+                const cancelReason = document.getElementById('cancelReason').value;
+                formData.append('reason', cancelReason);
+            }
+
+            fetch(url, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                console.log("Response status:", response.status);
+                if (!response.ok) {
+                    // Try to get text for more detailed error info
+                    return response.text().then(text => {
+                        console.error("Response text:", text);
+                        throw new Error(`Server responded with ${response.status}: ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Action response received:", data);
+                if (data.status === 'success') {
+                    actionModal.hide();
+                    alert('Hành động thành công! Trang sẽ được tải lại.');
+                    location.reload();
+                } else {
+                    alert(`Lỗi từ server: ${data.message || 'Không thể thực hiện hành động.'}`);
+                    this.disabled = false;
+                    this.innerHTML = btnText;
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error object:', error);
+                console.error('Fetch error name:', error.name);
+                console.error('Fetch error message:', error.message);
+                alert(`Đã có lỗi kết nối xảy ra. Chi tiết: ${error.message}`);
+                this.disabled = false;
+                this.innerHTML = btnText;
+            });
+        }, { once: true });
+
+        actionModal.show();
+    }
+
+    // Reset modal content when it's hidden to avoid stale data
+    actionModalEl.addEventListener('hidden.bs.modal', function () {
+        console.log("Modal hidden. Clearing content.");
+        modalTitle.textContent = '';
+        modalBody.innerHTML = '';
+        const existingActionButton = modalFooter.querySelector('#modalActionBtn');
+        if (existingActionButton) {
+            existingActionButton.remove();
+        }
+    });
+});
+</script>
+{% endblock %}
+

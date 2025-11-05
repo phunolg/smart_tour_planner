@@ -1,0 +1,26 @@
+{% extends 'quanlytour/admin/admin_base.html' %}
+
+{% block title %}Xác nhận xóa Đơn hàng{% endblock %}
+
+{% block page_title %}Xác nhận xóa Đơn hàng{% endblock %}
+
+{% block content %}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Xác nhận xóa Đơn hàng</h6>
+    </div>
+    <div class="card-body">
+        <p>Bạn có chắc chắn muốn xóa đơn hàng <strong>#{{ order.id_dat_tour }}</strong> của khách hàng <strong>{{ order.id_nguoi_dung.ho_va_ten }}</strong> không?</p>
+        <p class="text-danger">Hành động này không thể hoàn tác.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="d-flex justify-content-end">
+                <a href="{% url 'admin_order_list' %}" class="btn btn-secondary me-2">Hủy</a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>Xác nhận Xóa
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

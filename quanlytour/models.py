@@ -19,6 +19,7 @@ class DiaDiem(models.Model):
         return self.ten_dia_diem
 
 # Bảng `nguoi_dung`
+# This model is no longer used for authentication, Django's built-in User model is used instead.
 class NguoiDung(models.Model):
     id_nguoi_dung = models.AutoField(primary_key=True)
     ho_va_ten = models.CharField(max_length=100)
@@ -51,16 +52,33 @@ class Tour(models.Model):
 
 # Bảng `dat_tour`
 class DatTour(models.Model):
+    TRANG_THAI_CHOICES = [
+        ('cho_xac_nhan', 'Chờ xác nhận'),
+        ('da_xac_nhan', 'Đã xác nhận'),
+        ('hoan_thanh', 'Hoàn thành'),
+        ('da_huy', 'Đã hủy'),
+    ]
+
     id_dat_tour = models.AutoField(primary_key=True)
     id_nguoi_dung = models.ForeignKey(NguoiDung, on_delete=models.CASCADE, db_column='id_nguoi_dung')
     id_tour = models.ForeignKey(Tour, on_delete=models.CASCADE, db_column='id_tour')
     ngay_dat = models.DateTimeField(auto_now_add=True)
     so_luong_khach = models.IntegerField()
     tong_thanh_tien = models.DecimalField(max_digits=14, decimal_places=0)
-    trang_thai = models.CharField(max_length=20, default='cho_xac_nhan')
+    trang_thai = models.CharField(max_length=20, choices=TRANG_THAI_CHOICES, default='cho_xac_nhan')
+
+    # New fields for tracking actions - using Django's built-in User model for admin actions
+    nguoi_xac_nhan = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='don_hang_xac_nhan')
+    ngay_xac_nhan = models.DateTimeField(null=True, blank=True)
+    nguoi_hoan_thanh = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='don_hang_hoan_thanh')
+    ngay_hoan_thanh = models.DateTimeField(null=True, blank=True)
+    ly_do_huy = models.CharField(max_length=255, blank=True, null=True)
+    nguoi_huy = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='don_hang_huy')
+    ngay_huy = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"Đơn #{self.id_dat_tour} của {self.id_nguoi_dung.ho_va_ten}"
+
 
 # Bảng `danh_gia`
 class DanhGia(models.Model):

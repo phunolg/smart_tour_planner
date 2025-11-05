@@ -1,0 +1,27 @@
+{% extends 'quanlytour/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Sửa Đơn hàng{% else %}Thêm Đơn hàng mới{% endif %}{% endblock %}
+
+{% block page_title %}{% if form.instance.pk %}Sửa Đơn hàng #{{ form.instance.pk }}{% else %}Thêm Đơn hàng mới{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Thông tin Đơn hàng</h6>
+    </div>
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <hr>
+            <div class="d-flex justify-content-end">
+                <a href="{% url 'admin_order_list' %}" class="btn btn-secondary me-2">Quay lại</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Lưu thay đổi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết tour{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0 rounded-3 mb-4">
+            <!-- Ảnh tour -->
+            <div style="height: 400px; overflow: hidden;">
+                {% if tour.url_hinh_anh %}
+                    <img src="/media/{{ tour.url_hinh_anh }}" class="card-img-top" alt="{{ tour.ten_tour }}"
+                         style="width: 100%; height: 400px; object-fit: cover;">
+                {% else %}
+                    <img src="https://via.placeholder.com/800x400?text=Tour+Travel" class="card-img-top" alt="No image"
+                         style="width: 100%; height: 400px; object-fit: cover;">
+                {% endif %}
+            </div>
+
+            <div class="card-body p-4">
+                <!-- Tên tour -->
+                <h2 class="card-title text-center mb-4 text-primary">{{ tour.ten_tour }}</h2>
+
+                <!-- Thông tin chính -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="bg-light p-3 rounded-3 h-100">
+                            <h4 class="text-primary mb-3">� Thông tin giá</h4>
+                            <p class="h3 text-success mb-3">{{ tour.gia_tour|floatformat:0 }} VNĐ</p>
+                            <p class="mb-2"><i class="fas fa-users"></i> Số chỗ còn lại: <span class="badge bg-primary">{{ tour.so_cho_toi_da }}</span></p>
+                            <p class="mb-0"><i class="fas fa-clock"></i> Thời gian: {{ tour.so_ngay_di }} ngày</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="bg-light p-3 rounded-3 h-100">
+                            <h4 class="text-primary mb-3">🗓️ Thông tin lịch trình</h4>
+                            <p class="mb-2"><i class="fas fa-calendar"></i> Khởi hành: {{ tour.ngay_khoi_hanh }}</p>
+                            <p class="mb-2"><i class="fas fa-map-marker-alt"></i> Điểm đến: {{ tour.id_dia_diem.ten_dia_diem }}</p>
+                            <p class="mb-0"><i class="fas fa-tag"></i> Loại tour: {{ tour.id_loai_tour.ten_loai_tour }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mô tả chi tiết -->
+                <div class="mb-4">
+                    <h4 class="text-primary mb-3">� Mô tả chi tiết</h4>
+                    <div class="bg-light p-3 rounded-3">
+                        {{ tour.mo_ta_chi_tiet|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Lịch trình -->
+                <div>
+                    <h4 class="text-primary mb-3">🗺️ Lịch trình tour</h4>
+                    <div class="bg-light p-3 rounded-3">
+                        {{ tour.lich_trinh|linebreaks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form đặt tour -->
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4 text-success">📝 Đặt ngay</h3>
+
+                <form method="POST" action="{% url 'dat_tour' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Tour ID (hidden) -->
+                    <input type="hidden" name="tour_id" value="{{ tour.id_tour }}">
+                    
+                    <!-- Tên khách hàng -->
+                    <div class="mb-3">
+                        <label for="ten_khach" class="form-label">Tên khách hàng</label>
+                        <input type="text" class="form-control" id="ten_khach" name="ten_khach" required>
+                    </div>
+
+                    <!-- Số lượng khách -->
+                    <div class="mb-3">
+                        <label for="so_nguoi" class="form-label">Số lượng khách</label>
+                        <input type="number" class="form-control" id="so_nguoi" name="so_nguoi" 
+                               min="1" max="{{ tour.so_cho_toi_da }}" value="1" required>
+                        <div class="form-text">Số chỗ còn lại: {{ tour.so_cho_toi_da }}</div>
+                    </div>
+
+                    <!-- Nút đặt -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">✅ Đặt tour</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Nút quay về -->
+        <div class="text-center mt-4">
+            <a href="{% url 'danh_sach_tour' %}" class="btn btn-outline-secondary">← Quay về danh sách tour</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
