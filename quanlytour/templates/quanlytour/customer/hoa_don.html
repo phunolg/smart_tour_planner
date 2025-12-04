@@ -83,14 +83,66 @@
         <td class="value total">{{ dat_tour.tong_thanh_tien|intcomma }} VNĐ</td>
       </tr>
       <tr>
+        <td class="label">Tiền đặt cọc đề nghị (30%)</td>
+        <td class="value">{{ deposit_amount|intcomma }} VNĐ</td>
+      </tr>
+      <tr>
+        <td class="label">Đã thanh toán</td>
+        <td class="value">
+            {{ paid_amount|intcomma }} VNĐ
+            {% if dat_tour.get_trang_thai_thanh_toan_display %}
+                <span class="d-block text-muted" style="font-size: 0.9rem;">{{ dat_tour.get_trang_thai_thanh_toan_display }}</span>
+            {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Còn phải thanh toán</td>
+        <td class="value">
+          {% if has_outstanding_balance %}
+            <span class="text-danger fw-semibold">{{ balance_due|intcomma }} VNĐ</span>
+          {% else %}
+            <span class="text-success fw-semibold">0 VNĐ (Đã thanh toán đủ)</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Phương thức thanh toán</td>
+        <td class="value">{{ dat_tour.get_phuong_thuc_thanh_toan_display }}</td>
+      </tr>
+      <tr>
+        <td class="label">Trạng thái thanh toán</td>
+        <td class="value">
+            {{ dat_tour.get_trang_thai_thanh_toan_display }}
+            {% if dat_tour.ma_giao_dich %}
+                <span class="d-block text-muted" style="font-size: 0.9rem;">Mã giao dịch: <strong>{{ dat_tour.ma_giao_dich }}</strong></span>
+            {% endif %}
+        </td>
+      </tr>
+      {% if dat_tour.ghi_chu_thanh_toan %}
+      <tr>
+        <td class="label">Ghi chú thanh toán</td>
+        <td class="value">{{ dat_tour.ghi_chu_thanh_toan }}</td>
+      </tr>
+      {% endif %}
+      <tr>
         <td class="label">Ngày đặt</td>
         <td class="value">{{ dat_tour.ngay_dat|date:"d/m/Y H:i" }}</td>
       </tr>
       <tr>
         <td class="label">Trạng thái</td>
-        <td class="value">{{ dat_tour.trang_thai }}</td>
+        <td class="value">{{ dat_tour.get_trang_thai_display }}</td>
       </tr>
     </table>
+
+    {% if has_outstanding_balance %}
+      <div class="alert alert-warning mt-3" role="alert">
+        <strong>Nhắc nhở:</strong> Vui lòng hoàn tất thanh toán trước ngày khởi hành để giữ chỗ cho đoàn. Liên hệ hotline 1900-8866 nếu cần hỗ trợ.
+      </div>
+    {% else %}
+      <div class="alert alert-success mt-3" role="alert">
+        Cảm ơn bạn đã thanh toán đầy đủ. Đội ngũ tư vấn viên sẽ liên hệ trong vòng 24 giờ để xác nhận thêm thông tin dịch vụ.
+      </div>
+    {% endif %}
 
     <div class="actions text-end mt-4">
       <a href="{% url 'danh_sach_tour' %}" class="btn btn-outline-secondary me-2">⬅ Danh sách tour</a>

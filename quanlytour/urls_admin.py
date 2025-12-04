@@ -3,6 +3,7 @@ from quanlytour.view.admin import tour, order, user, report, home
 
 urlpatterns = [
     path('tours/', tour.tour_list, name='admin_tour_list'),
+    path('tours/catalog/', tour.tour_catalog, name='admin_tour_catalog'),
     path('tours/create/', tour.tour_create, name='admin_tour_create'),
     path('tours/<int:tour_id>/edit/', tour.tour_update, name='admin_tour_update'),
     path('tours/<int:tour_id>/delete/', tour.tour_delete, name='admin_tour_delete'),

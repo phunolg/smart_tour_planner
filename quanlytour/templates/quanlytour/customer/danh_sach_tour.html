@@ -3,57 +3,108 @@
 {% block title %}Danh sách Tour{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="text-primary">🌍 Danh sách Tour</h1>
-    <a href="{% url 'danh_sach_tour' %}" class="btn btn-outline-secondary">🔄 Tải lại</a>
+<div class="section-heading">
+    <div>
+        <h1>🌍 Danh sách Tour</h1>
+        <p class="text-muted mb-0">Khám phá các hành trình nổi bật, được cập nhật liên tục mỗi ngày.</p>
+    </div>
+    {% if has_filters %}
+        <a href="{% url 'danh_sach_tour' %}" class="btn btn-outline-refresh">
+            <i class="fas fa-rotate"></i> Xóa bộ lọc
+        </a>
+    {% endif %}
 </div>
 
-<div class="row">
-    {% for tour in tours %}
-    <div class="col-md-4 mb-4">
-        <div class="card h-100 shadow-lg border-0 rounded-3">
-            <!-- Hình ảnh -->
-            <div style="height: 200px; overflow: hidden;">
-                {% if tour.url_hinh_anh %}
-                    <img src="/media/{{ tour.url_hinh_anh }}" class="card-img-top" alt="{{ tour.ten_tour }}" 
-                         style="width: 100%; height: 200px; object-fit: cover;">
-                {% else %}
-                    <img src="https://via.placeholder.com/400x200?text=Tour+Travel" class="card-img-top" alt="No image"
-                         style="width: 100%; height: 200px; object-fit: cover;">
-                {% endif %}
-            </div>
-
-
-
-
-            <!-- Nội dung -->
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title text-primary">{{ tour.ten_tour }}</h5>
-                <p class="card-text mb-1">💰 Giá: <strong>{{ tour.gia_tour|floatformat:0 }} VNĐ</strong></p>
-                <p class="card-text mb-1">🗓️ Khởi hành: {{ tour.ngay_khoi_hanh }}</p>
-                <p class="card-text mb-1">⏳ Số ngày: {{ tour.so_ngay_di }}</p>
-                <span class="badge bg-success mt-2">Còn {{ tour.so_cho_toi_da }} chỗ</span>
-
-                <!-- Nút chi tiết -->
-                <div class="mt-auto">
-                    <a href="{% url 'chi_tiet_tour' tour.id_tour %}" class="btn btn-primary w-100 mt-3">
-                        ✈️ Xem chi tiết
-                    </a>
-                </div>
-            </div>
+<form method="get" class="tour-filter-card">
+    <div class="filter-grid">
+        <div class="filter-field">
+            <label for="location" class="filter-label">Điểm đến</label>
+            <select id="location" name="location" class="filter-select">
+                <option value="">Tất cả địa điểm</option>
+                {% for dia_diem in dia_diems %}
+                    <option value="{{ dia_diem.id_dia_diem }}" {% if dia_diem.id_dia_diem|stringformat:'s' == selected_location_id|stringformat:'s' %}selected{% endif %}>{{ dia_diem.ten_dia_diem }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="tour_type" class="filter-label">Loại hình tour</label>
+            <select id="tour_type" name="tour_type" class="filter-select">
+                <option value="">Tất cả loại tour</option>
+                {% for loai in loai_tours %}
+                    <option value="{{ loai.id_loai_tour }}" {% if loai.id_loai_tour|stringformat:'s' == selected_type_id|stringformat:'s' %}selected{% endif %}>{{ loai.ten_loai_tour }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="keyword" class="filter-label">Từ khóa</label>
+            <input id="keyword" type="text" name="q" value="{{ keyword }}" placeholder="Tìm theo tên tour, địa điểm hoặc chủ đề" class="filter-input" autocomplete="off">
         </div>
     </div>
-    {% empty %}
-    <div class="col-12 text-center">
-        <p class="text-muted">⚠️ Hiện chưa có tour nào.</p>
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-gradient filter-submit">
+            <i class="fas fa-search me-2"></i>Tìm tour
+        </button>
+        {% if has_filters %}
+            <a href="{% url 'danh_sach_tour' %}" class="btn btn-link text-muted">Bỏ lọc</a>
+        {% endif %}
     </div>
-    {% endfor %}
+</form>
+
+<div class="results-summary">
+    <span><i class="fas fa-route me-2 text-primary"></i>Đang hiển thị <strong>{{ results_count }}</strong> hành trình phù hợp.</span>
 </div>
 
-<!-- Nút đặt ngay nổi -->
-<a href="{% url 'dat_tour' %}" 
-   class="btn btn-success position-fixed shadow-lg" 
-   style="bottom: 20px; right: 20px; border-radius: 50px; padding: 14px 24px; font-weight: bold;">
-   🛒 Đặt ngay
-</a>
+{% if applied_filters %}
+    <div class="active-filters">
+        {% for item in applied_filters %}
+            <span class="filter-chip"><i class="fas fa-filter me-1"></i>{{ item.label }}</span>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if tours %}
+    <div class="tour-grid">
+        {% for tour in tours %}
+            <article class="tour-card">
+                <div class="tour-card__image">
+                    {% if tour.url_hinh_anh %}
+                        <img src="/media/{{ tour.url_hinh_anh }}" alt="{{ tour.ten_tour }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/600x400?text=Smart+Tour" alt="Smart Tour">
+                    {% endif %}
+                    <span class="tour-card__badge"><i class="fas fa-tag me-1"></i>{% if tour.id_loai_tour %}{{ tour.id_loai_tour.ten_loai_tour }}{% else %}Không xác định{% endif %}</span>
+                </div>
+                <div class="tour-card__body">
+                    <h5 class="tour-card__title">{{ tour.ten_tour }}</h5>
+                    <div class="tour-card__meta">
+                        <span><i class="fas fa-money-bill-wave text-success"></i> <strong>{{ tour.gia_tour|floatformat:0 }}</strong> VNĐ</span>
+                        <span><i class="fas fa-calendar-day text-primary"></i> Khởi hành: {{ tour.ngay_khoi_hanh|date:"d/m/Y" }}</span>
+                        <span><i class="fas fa-hourglass-half text-warning"></i> Hành trình: {{ tour.so_ngay_di }} ngày</span>
+                        <span><i class="fas fa-map-marker-alt text-danger"></i> Điểm đến: {% if tour.id_dia_diem %}{{ tour.id_dia_diem.ten_dia_diem }}{% else %}Đang cập nhật{% endif %}</span>
+                    </div>
+                    <span class="badge-availability {% if tour.so_cho_toi_da and tour.so_cho_toi_da < 10 %}low{% endif %}">
+                        <i class="fas fa-users me-1"></i>Còn {{ tour.so_cho_toi_da|default:"N/A" }} chỗ
+                    </span>
+                    <div class="tour-card__actions d-grid gap-2">
+                        <a href="{% url 'chi_tiet_tour' tour.id_tour %}" class="btn btn-outline-primary">
+                            <i class="fas fa-info-circle me-2"></i>Xem chi tiết
+                        </a>
+                        <a href="{% url 'dat_tour' %}?tour={{ tour.id_tour }}" class="btn btn-gradient">
+                            <i class="fas fa-ticket-alt me-2"></i>Đặt tour ngay
+                        </a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h4>Không tìm thấy tour phù hợp</h4>
+        <p>Chúng tôi không tìm thấy tour khớp với tiêu chí hiện tại. Bạn hãy thử điều chỉnh lại bộ lọc hoặc tìm kiếm với từ khóa khác nhé.</p>
+        <a href="{% url 'danh_sach_tour' %}" class="btn btn-gradient" style="width:auto; padding:0.65rem 1.5rem;">
+            <i class="fas fa-arrow-left me-2"></i>Hiển thị tất cả tour
+        </a>
+    </div>
+{% endif %}
+
 {% endblock %}

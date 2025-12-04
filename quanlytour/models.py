@@ -59,6 +59,19 @@ class DatTour(models.Model):
         ('da_huy', 'Đã hủy'),
     ]
 
+    PHUONG_THUC_THANH_TOAN_CHOICES = [
+        ('tien_mat', 'Thanh toán trực tiếp tại văn phòng'),
+        ('chuyen_khoan', 'Chuyển khoản ngân hàng'),
+        ('the_tin_dung', 'Thẻ tín dụng/Ghi nợ'),
+        ('vi_dien_tu', 'Ví điện tử (Momo, ZaloPay, VNPay,...)'),
+    ]
+
+    TRANG_THAI_THANH_TOAN_CHOICES = [
+        ('cho_thanh_toan', 'Chờ thanh toán'),
+        ('dat_coc', 'Đã đặt cọc'),
+        ('da_thanh_toan', 'Đã thanh toán toàn bộ'),
+    ]
+
     id_dat_tour = models.AutoField(primary_key=True)
     id_nguoi_dung = models.ForeignKey(NguoiDung, on_delete=models.CASCADE, db_column='id_nguoi_dung')
     id_tour = models.ForeignKey(Tour, on_delete=models.CASCADE, db_column='id_tour')
@@ -66,6 +79,10 @@ class DatTour(models.Model):
     so_luong_khach = models.IntegerField()
     tong_thanh_tien = models.DecimalField(max_digits=14, decimal_places=0)
     trang_thai = models.CharField(max_length=20, choices=TRANG_THAI_CHOICES, default='cho_xac_nhan')
+    phuong_thuc_thanh_toan = models.CharField(max_length=30, choices=PHUONG_THUC_THANH_TOAN_CHOICES, default='chuyen_khoan')
+    trang_thai_thanh_toan = models.CharField(max_length=30, choices=TRANG_THAI_THANH_TOAN_CHOICES, default='cho_thanh_toan')
+    ma_giao_dich = models.CharField(max_length=100, blank=True, null=True)
+    ghi_chu_thanh_toan = models.CharField(max_length=255, blank=True, null=True)
 
     # New fields for tracking actions - using Django's built-in User model for admin actions
     nguoi_xac_nhan = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='don_hang_xac_nhan')

@@ -1,0 +1,76 @@
+{% extends 'quanlytour/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Xem tour dạng lưới{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'quanlytour/css/customer_style.css' %}">
+{% endblock %}
+
+{% block page_title %}Danh sách Tour (Giao diện khách){% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-primary mb-1">🌍 Danh sách Tour - Xem như khách hàng</h3>
+        <p class="text-muted mb-0">Tổng quan trực quan giúp admin rà soát thông tin hiển thị và tối ưu trải nghiệm khách.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admin_tour_list' %}" class="btn btn-outline-primary">
+            <i class="fas fa-table me-2"></i>Dạng bảng
+        </a>
+        <a href="{% url 'admin_tour_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Thêm tour
+        </a>
+    </div>
+</div>
+
+{% if tours %}
+    <div class="tour-grid">
+        {% for tour in tours %}
+            <article class="tour-card">
+                <div class="tour-card__image">
+                    {% if tour.url_hinh_anh %}
+                        <img src="/media/{{ tour.url_hinh_anh }}" alt="{{ tour.ten_tour }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/600x400?text=Smart+Tour" alt="Smart Tour">
+                    {% endif %}
+                    <span class="tour-card__badge"><i class="fas fa-tag me-1"></i>{{ tour.id_loai_tour.ten_loai_tour }}</span>
+                </div>
+                <div class="tour-card__body">
+                    <h5 class="tour-card__title">{{ tour.ten_tour }}</h5>
+                    <div class="tour-card__meta">
+                        <span><i class="fas fa-money-bill-wave text-success"></i> <strong>{{ tour.gia_tour|floatformat:0 }}</strong> VNĐ</span>
+                        <span><i class="fas fa-calendar-day text-primary"></i> Khởi hành: {{ tour.ngay_khoi_hanh|date:"d/m/Y" }}</span>
+                        <span><i class="fas fa-hourglass-half text-warning"></i> Hành trình: {{ tour.so_ngay_di }} ngày</span>
+                        <span><i class="fas fa-map-marker-alt text-danger"></i> Điểm đến: {{ tour.id_dia_diem.ten_dia_diem }}</span>
+                    </div>
+                    <span class="badge-availability {% if tour.so_cho_toi_da and tour.so_cho_toi_da < 10 %}low{% endif %}">
+                        <i class="fas fa-users me-1"></i>Còn {{ tour.so_cho_toi_da|default:'N/A' }} chỗ
+                    </span>
+                    <div class="tour-card__actions d-grid gap-2">
+                        <a href="{% url 'chi_tiet_tour' tour.id_tour %}" target="_blank" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>Xem giống khách hàng
+                        </a>
+                        <a href="{% url 'dat_tour' %}?tour={{ tour.id_tour }}" target="_blank" class="btn btn-gradient">
+                            <i class="fas fa-ticket-alt me-2"></i>Trải nghiệm đặt tour
+                        </a>
+                        <a href="{% url 'admin_tour_update' tour.id_tour %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>Chỉnh sửa tour
+                        </a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h4>Chưa có tour nào</h4>
+        <p>Hãy tạo tour mới để dễ dàng kiểm thử giao diện khách hàng.</p>
+        <a href="{% url 'admin_tour_create' %}" class="btn btn-gradient" style="width:auto; padding:0.65rem 1.5rem;">
+            <i class="fas fa-plus-circle me-2"></i>Thêm tour đầu tiên
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

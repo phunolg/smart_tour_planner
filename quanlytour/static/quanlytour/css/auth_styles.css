@@ -12,7 +12,7 @@
 
 body.auth-page {
     font-family: 'Poppins', sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -99,7 +99,7 @@ body.auth-page {
 
 /* Header Styles */
 .auth-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
     color: white;
     text-align: center;
     padding: 30px 25px; /* Giảm từ 40px xuống 30px */
@@ -173,7 +173,7 @@ body.auth-page {
 }
 
 .form-group.focused .input-icon {
-    color: #667eea;
+    color: #4e73df;
     transform: translateY(-50%) scale(1.1);
 }
 
@@ -188,7 +188,7 @@ body.auth-page {
 }
 
 .form-control:focus {
-    border-color: #667eea;
+    border-color: #4e73df;
     background: white;
     box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
     transform: translateY(-1px);
@@ -220,7 +220,7 @@ body.auth-page {
     left: 16px; /* Giảm từ 18px xuống 16px */
     top: 50%;
     transform: translateY(-50%);
-    color: #667eea;
+    color: #4e73df;
     font-size: 1rem; /* Giảm từ 1.1rem xuống 1rem */
     z-index: 5;
     transition: all 0.3s ease;
@@ -228,7 +228,7 @@ body.auth-page {
 
 /* Button Styles */
 .btn-auth {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
     border: none;
     padding: 12px; /* Giảm từ 15px xuống 12px */
     border-radius: 10px; /* Giảm từ 12px xuống 10px */
@@ -256,8 +256,8 @@ body.auth-page {
 
 .btn-auth:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    box-shadow: 0 10px 25px rgba(78, 115, 223, 0.4);
+    background: linear-gradient(135deg, #224abe 0%, #4e73df 100%);
     color: white;
 }
 
@@ -301,7 +301,7 @@ body.auth-page {
 }
 
 .auth-link a {
-    color: #667eea;
+    color: #4e73df;
     text-decoration: none;
     font-weight: 500;
     transition: all 0.3s ease;
@@ -315,12 +315,12 @@ body.auth-page {
     height: 2px;
     bottom: -2px;
     left: 50%;
-    background: #764ba2;
+    background: #224abe;
     transition: all 0.3s ease;
 }
 
 .auth-link a:hover {
-    color: #764ba2;
+    color: #224abe;
 }
 
 .auth-link a:hover::after {
@@ -375,18 +375,18 @@ body.auth-page {
 }
 
 .form-check-input:checked {
-    background-color: #667eea;
-    border-color: #667eea;
+    background-color: #4e73df;
+    border-color: #4e73df;
 }
 
 .forgot-link {
-    color: #667eea;
+    color: #4e73df;
     text-decoration: none;
     transition: color 0.3s ease;
 }
 
 .forgot-link:hover {
-    color: #764ba2;
+    color: #224abe;
 }
 
 .terms-checkbox {
@@ -399,13 +399,13 @@ body.auth-page {
 }
 
 .form-check-label a {
-    color: #667eea;
+    color: #4e73df;
     text-decoration: none;
     transition: color 0.3s ease;
 }
 
 .form-check-label a:hover {
-    color: #764ba2;
+    color: #224abe;
     text-decoration: underline;
 }
 
@@ -511,7 +511,7 @@ body.auth-page {
 
 /* Focus Management */
 .form-control:focus + .input-icon {
-    color: #667eea;
+    color: #4e73df;
     transform: translateY(-50%) scale(1.1);
 }
 

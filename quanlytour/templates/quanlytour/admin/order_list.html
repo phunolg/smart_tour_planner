@@ -43,6 +43,7 @@
                         <th>Tour</th>
                         <th class="text-center">Số lượng</th>
                         <th>Tổng tiền (VNĐ)</th>
+                        <th class="text-center">Thanh toán</th>
                         <th class="text-center">Trạng thái</th>
                         <th class="text-center">Thao tác</th>
                     </tr>
@@ -55,6 +56,13 @@
                         <td>{{ order.id_tour.ten_tour }}</td>
                         <td class="text-center">{{ order.so_luong_khach }}</td>
                         <td>{{ order.tong_thanh_tien|floatformat:"0"|intcomma }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-info text-dark d-block mb-1">{{ order.get_trang_thai_thanh_toan_display }}</span>
+                            <small class="d-block text-muted">{{ order.get_phuong_thuc_thanh_toan_display }}</small>
+                            {% if order.ma_giao_dich %}
+                                <small class="d-block text-muted">Mã GD: {{ order.ma_giao_dich }}</small>
+                            {% endif %}
+                        </td>
                         <td class="text-center status-cell">
                             {% with trang_thai=order.trang_thai %}
                                 {% if trang_thai == 'cho_xac_nhan' %}
@@ -140,7 +148,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="7" class="text-center">Không có đơn hàng nào.</td>
+                        <td colspan="8" class="text-center">Không có đơn hàng nào.</td>
                     </tr>
                     {% endfor %}
                 </tbody>

@@ -7,11 +7,16 @@
 
 {% block content %}
 <div class="card shadow mb-4">
-    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+    <div class="card-header py-3 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-md-between gap-2">
         <h6 class="m-0 font-weight-bold text-primary">Danh sách Tour</h6>
-        <a href="{% url 'admin_tour_create' %}" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus me-2"></i>Thêm Tour mới
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_tour_catalog' %}" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-th-large me-2"></i>Xem dạng lưới
+            </a>
+            <a href="{% url 'admin_tour_create' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-2"></i>Thêm Tour mới
+            </a>
+        </div>
     </div>
     <div class="card-body">
         <div class="table-responsive">

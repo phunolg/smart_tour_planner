@@ -8,6 +8,16 @@ def tour_list(request):
     tours = Tour.objects.all().order_by('-id_tour')
     return render(request, 'quanlytour/admin/tour_list.html', {'tours': tours})
 
+
+@admin_required
+def tour_catalog(request):
+    """Hiển thị lưới tour theo phong cách khách hàng để admin dễ preview."""
+    tours = Tour.objects.all().order_by('ngay_khoi_hanh', 'ten_tour')
+    context = {
+        'tours': tours,
+    }
+    return render(request, 'quanlytour/admin/tour_catalog.html', context)
+
 @admin_required
 def tour_create(request):
     if request.method == 'POST':

@@ -16,6 +16,7 @@
                         <th>Ngày đặt</th>
                         <th>Số lượng khách</th>
                         <th>Tổng tiền</th>
+                        <th>Thanh toán</th>
                         <th>Trạng thái</th>
                         <th>Hóa đơn</th>
                     </tr>
@@ -27,17 +28,28 @@
                         <td>{{ don.id_tour.ten_tour }}</td>
                         <td>{{ don.ngay_dat|date:"d/m/Y H:i" }}</td>
                         <td>{{ don.so_luong_khach }}</td>
-                        <td class="text-success fw-bold">
-                            {{ don.tong_thanh_tien|intcomma }} VNĐ
+                        <td class="text-success fw-bold">{{ don.tong_thanh_tien|intcomma }} VNĐ</td>
+                        <td>
+                            <span class="badge bg-info text-dark mb-1">{{ don.get_trang_thai_thanh_toan_display }}</span>
+                            <div class="text-muted" style="font-size: 0.85rem;">
+                                {{ don.get_phuong_thuc_thanh_toan_display }}
+                                {% if don.ma_giao_dich %}<br>Mã GD: {{ don.ma_giao_dich }}{% endif %}
+                            </div>
                         </td>
                         <td>
-                            {% if don.trang_thai == "Đã xác nhận" %}
-                                <span class="badge bg-success">{{ don.trang_thai }}</span>
-                            {% elif don.trang_thai == "Đang xử lý" %}
-                                <span class="badge bg-warning text-dark">{{ don.trang_thai }}</span>
-                            {% else %}
-                                <span class="badge bg-secondary">{{ don.trang_thai }}</span>
-                            {% endif %}
+                            {% with status_code=don.trang_thai %}
+                                {% if status_code == 'cho_xac_nhan' %}
+                                    <span class="badge bg-warning text-dark">{{ don.get_trang_thai_display }}</span>
+                                {% elif status_code == 'da_xac_nhan' %}
+                                    <span class="badge bg-info text-dark">{{ don.get_trang_thai_display }}</span>
+                                {% elif status_code == 'hoan_thanh' %}
+                                    <span class="badge bg-success">{{ don.get_trang_thai_display }}</span>
+                                {% elif status_code == 'da_huy' %}
+                                    <span class="badge bg-danger">{{ don.get_trang_thai_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ don.get_trang_thai_display }}</span>
+                                {% endif %}
+                            {% endwith %}
                         </td>
                         <td>
                             <a href="{% url 'hoa_don' don.id_dat_tour %}" class="btn btn-sm btn-outline-primary">

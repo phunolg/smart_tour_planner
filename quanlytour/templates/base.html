@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -5,119 +6,315 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Smart Tour{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'quanlytour/css/customer_style.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="customer-body">
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark customer-navbar shadow-sm">
         <div class="container">
-            <!-- Logo / Trang chủ -->
-            <a class="navbar-brand fw-bold" href="{% url 'danh_sach_tour' %}">🌍 Smart Tour</a>
+            <a class="navbar-brand" href="{% url 'danh_sach_tour' %}">
+                <span class="brand-icon">🌍</span>
+                <span>Smart Tour</span>
+            </a>
 
-            <!-- Nút toggle trên mobile -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#customerNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- Menu -->
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+            <div class="collapse navbar-collapse" id="customerNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
                     {% if request.session.nguoi_dung_id %}
-                        <!-- Khi đã đăng nhập -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown">
-                                👤 Tài khoản
+                            <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user-circle me-1"></i> Tài khoản
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow">
-                                <li><a class="dropdown-item" href="{% url 'lich_su_tour' %}">📜 Lịch sử đặt tour</a></li>
-                                <li><a class="dropdown-item" href="{% url 'cap_nhat_tai_khoan' %}">✏️ Chỉnh sửa thông tin</a></li>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'lich_su_tour' %}"><i class="fas fa-clock me-2"></i>Lịch sử đặt tour</a></li>
+                                <li><a class="dropdown-item" href="{% url 'cap_nhat_tai_khoan' %}"><i class="fas fa-user-edit me-2"></i>Chỉnh sửa thông tin</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="{% url 'dang_xuat' %}">🚪 Đăng xuất</a></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'dang_xuat' %}"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
                             </ul>
                         </li>
+                        {% if request.session.user_role == 'admin' or request.session.vai_tro == 'admin' %}
+                            <li class="nav-item">
+                                <a class="btn btn-outline-light btn-sm" href="{% url 'admin_home' %}">
+                                    <i class="fas fa-shield-alt me-2"></i>Vào trang quản trị
+                                </a>
+                            </li>
+                        {% endif %}
                     {% else %}
-                        <!-- Khi chưa đăng nhập -->
-                        <li class="nav-item"><a class="nav-link" href="{% url 'dang_nhap' %}">🔑 Đăng nhập</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'dang_ky' %}">📝 Đăng ký</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'dang_nhap' %}"><i class="fas fa-sign-in-alt me-1"></i>Đăng nhập</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'dang_ky' %}"><i class="fas fa-user-plus me-1"></i>Đăng ký</a></li>
                     {% endif %}
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Nội dung trang con -->
-    <div class="container mt-4">
+    <!-- Main Content -->
+    <main class="customer-main mx-auto">
         {% block content %}{% endblock %}
-    </div>
+    </main>
 
     <!-- Footer -->
-    <footer class="bg-dark text-white text-center py-3 mt-5">
-        <p class="mb-0">&copy; 2025 Smart Tour. All rights reserved.</p>
+    <footer class="customer-footer">
+        <div class="container">
+            <p class="mb-0">&copy; {% now "Y" %} Smart Tour Planner. All rights reserved.</p>
+        </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+
+    <div id="chat-button" class="chat-toggle" onclick="toggleChat()" role="button" aria-label="Mở chat hỗ trợ">
+        <i class="fas fa-comment-dots"></i>
+    </div>
+
+    <div id="chat-box" class="chat-panel" aria-live="polite" aria-hidden="true">
+        <div class="chat-header">
+            <div>
+                <i class="fas fa-comments me-2"></i>
+                Chat hỗ trợ
+            </div>
+            <div class="chat-actions-group">
+                <button type="button" class="chat-action" onclick="expandChat()" aria-label="Mở rộng cửa sổ chat">
+                    <i class="fas fa-up-right-and-down-left-from-center"></i>
+                </button>
+                <button type="button" class="chat-action" onclick="toggleChat()" aria-label="Đóng chat">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <div id="chat-suggestions" class="chat-suggestions"></div>
+        <form id="chat-form" class="chat-form" autocomplete="off">
+            <input id="chat-input" type="text" class="chat-input" placeholder="Tôi có thể giúp gì cho bạn?">
+            <button type="submit" class="chat-send" aria-label="Gửi tin nhắn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+
+    <script>
+    const CHAT_ENDPOINT = "{% url 'chatbot_ask' %}";
+    const DEFAULT_QUICK_REPLIES = [
+        { label: 'Gợi ý tour hot', value: 'Gợi ý tour hot' },
+        { label: 'Giá tour hiện nay?', value: 'Giá tour' },
+        { label: 'Cách đặt tour', value: 'Hướng dẫn đặt tour' },
+        { label: 'Liên hệ CSKH', value: 'Liên hệ CSKH' },
+    ];
+
+    const chatPanel = document.getElementById('chat-box');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatSuggestions = document.getElementById('chat-suggestions');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    let typingIndicator = null;
+
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) {
+            return parts.pop().split(';').shift();
+        }
+        return null;
+    }
+
+    function toggleChat() {
+        chatPanel.classList.toggle('open');
+        const isOpen = chatPanel.classList.contains('open');
+        chatPanel.setAttribute('aria-hidden', String(!isOpen));
+        if (isOpen) {
+            ensureWelcome();
+            setTimeout(() => chatInput.focus(), 200);
+        }
+    }
+
+    function expandChat() {
+        chatPanel.classList.toggle('expanded');
+    }
+
+    function ensureWelcome() {
+        if (chatPanel.dataset.initialized === 'true') {
+            return;
+        }
+        appendMessage('bot', 'Xin chào 👋! Bạn muốn Smart Tour hỗ trợ điều gì hôm nay?');
+        setQuickReplies(DEFAULT_QUICK_REPLIES);
+        chatPanel.dataset.initialized = 'true';
+    }
+
+    function appendMessage(role, text) {
+        if (!text) {
+            return;
+        }
+        const bubble = document.createElement('div');
+        bubble.className = `chat-message ${role}`;
+        bubble.textContent = text;
+        chatMessages.appendChild(bubble);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendTours(tours) {
+        if (!tours || !tours.length) {
+            return;
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'chat-message bot chat-tour-wrapper';
+
+        const title = document.createElement('div');
+        title.className = 'chat-tour-title';
+        title.textContent = 'Một vài gợi ý dành cho bạn:';
+        wrapper.appendChild(title);
+
+        const list = document.createElement('div');
+        list.className = 'chat-tour-list';
+
+        tours.forEach((tour) => {
+            const card = document.createElement('a');
+            card.className = 'chat-tour-card';
+            card.href = tour.url;
+            card.target = '_blank';
+            card.rel = 'noopener';
+
+            const name = document.createElement('div');
+            name.className = 'chat-tour-name';
+            name.textContent = tour.name;
+
+            const meta = document.createElement('div');
+            meta.className = 'chat-tour-meta';
+            const details = [];
+            if (tour.start_date) {
+                details.push(`Khởi hành: ${tour.start_date}`);
+            }
+            if (tour.price) {
+                details.push(`Giá: ${tour.price} VNĐ`);
+            }
+            if (tour.duration) {
+                details.push(`${tour.duration} ngày`);
+            }
+            meta.textContent = details.join(' · ');
+
+            card.appendChild(name);
+            card.appendChild(meta);
+            list.appendChild(card);
+        });
+
+        wrapper.appendChild(list);
+        chatMessages.appendChild(wrapper);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendActions(actions) {
+        if (!actions || !actions.length) {
+            return;
+        }
+        const container = document.createElement('div');
+        container.className = 'chat-message bot chat-actions-inline';
+
+        actions.forEach((action) => {
+            const link = document.createElement('a');
+            link.className = 'chat-action-link';
+            link.href = action.url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = action.label;
+            container.appendChild(link);
+        });
+
+        chatMessages.appendChild(container);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function setQuickReplies(replies) {
+        const options = Array.isArray(replies) && replies.length ? replies : DEFAULT_QUICK_REPLIES;
+        chatSuggestions.innerHTML = '';
+        options.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'chat-quick-reply';
+            btn.textContent = item.label || item;
+            btn.addEventListener('click', () => sendMessage(item.value || item));
+            chatSuggestions.appendChild(btn);
+        });
+    }
+
+    function showTyping() {
+        if (typingIndicator) {
+            return;
+        }
+        typingIndicator = document.createElement('div');
+        typingIndicator.className = 'chat-message bot typing';
+        typingIndicator.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+        chatMessages.appendChild(typingIndicator);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function hideTyping() {
+        if (typingIndicator) {
+            typingIndicator.remove();
+            typingIndicator = null;
+        }
+    }
+
+    async function sendMessage(overriddenText) {
+        const text = (overriddenText !== undefined ? overriddenText : chatInput.value).trim();
+        if (!text) {
+            chatInput.focus();
+            return;
+        }
+        appendMessage('user', text);
+        chatInput.value = '';
+        setQuickReplies([]);
+        showTyping();
+
+        try {
+            const response = await fetch(CHAT_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken') || '',
+                },
+                body: JSON.stringify({ message: text }),
+            });
+
+            const data = await response.json();
+            hideTyping();
+
+            if (Array.isArray(data.messages)) {
+                data.messages.forEach((msg) => appendMessage('bot', msg));
+            }
+
+            if (Array.isArray(data.tours)) {
+                appendTours(data.tours);
+            }
+
+            if (Array.isArray(data.actions)) {
+                appendActions(data.actions);
+            }
+
+            setQuickReplies(data.quickReplies);
+        } catch (error) {
+            hideTyping();
+            appendMessage('bot', 'Xin lỗi, hệ thống đang bận. Bạn vui lòng thử lại sau nhé!');
+            setQuickReplies(DEFAULT_QUICK_REPLIES);
+        }
+    }
+
+    chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        sendMessage();
+    });
+
+    chatInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+    </script>
 </body>
 </html>
-<div id="chat-button" onclick="toggleChat()" 
-     style="position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px;
-            border-radius: 50%; background: #007bff; color: white; 
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; z-index: 9999;">
-    💬
-</div>
-
-<!-- Khung chat -->
-<div id="chat-box" 
-     style="position: fixed; bottom: 90px; right: 20px; width: 400px; height: 250px;
-            background: white; border: 1px solid #ccc; border-radius: 10px;
-            display: none; flex-direction: column; z-index: 9999;
-            box-shadow: 0px 0px 10px rgba(0,0,0,0.2);">
-    
-    <!-- Thanh trên -->
-    <div style="background: #007bff; color: white; padding: 10px; 
-                border-radius: 10px 10px 0 0; display: flex; justify-content: space-between;">
-        <span>Chat hỗ trợ</span>
-        <button onclick="expandChat()" style="background:none; border:none; color:white; cursor:pointer;">⛶</button>
-    </div>
-    
-    <!-- Nội dung chat -->
-    <div id="chat-messages" 
-         style="flex:1; padding:10px; overflow-y:auto; font-size:14px;"></div>
-    
-    <!-- Ô nhập -->
-    <div style="display: flex; border-top: 1px solid #ccc;">
-        <input id="chat-input" type="text" placeholder="Nhập tin nhắn..." 
-               style="flex:1; border:none; padding:10px; font-size:14px;">
-        <button onclick="sendMessage()" 
-                style="background:#007bff; color:white; border:none; padding:10px 15px; cursor:pointer;">
-            Gửi
-        </button>
-    </div>
-</div>
-
-<script>
-function toggleChat() {
-    let chat = document.getElementById("chat-box");
-    chat.style.display = (chat.style.display === "none" || chat.style.display === "") ? "flex" : "none";
-}
-
-function expandChat() {
-    let chat = document.getElementById("chat-box");
-    if (chat.style.width === "400px") {
-        chat.style.width = "80%";
-        chat.style.height = "70%";
-    } else {
-        chat.style.width = "400px";
-        chat.style.height = "250px";
-    }
-}
-
-function sendMessage() {
-    let input = document.getElementById("chat-input");
-    let messages = document.getElementById("chat-messages");
-    if (input.value.trim() !== "") {
-        messages.innerHTML += `<div><b>Bạn:</b> ${input.value}</div>`;
-        input.value = "";
-        messages.scrollTop = messages.scrollHeight;
-    }
-}
-</script>

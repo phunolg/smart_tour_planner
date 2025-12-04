@@ -1,88 +1,499 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Đặt Tour</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <style>
-        body {
-            background: linear-gradient(135deg, #74ebd5, #ACB6E5);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .card {
-            border-radius: 15px;
-        }
-        .btn-gradient {
-            background: linear-gradient(90deg, #4facfe, #00f2fe);
-            color: white;
-            font-weight: 600;
-            border: none;
-        }
-        .btn-gradient:hover {
-            opacity: 0.9;
-        }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
+{% load humanize %}
 
-<div class="container">
-    <div class="card shadow p-4" style="max-width: 500px; margin: auto;">
-        <h2 class="mb-4 text-center text-primary">Đặt Tour Du Lịch</h2>
+{% block title %}Đặt tour{% endblock %}
 
-        <!-- Hiện thông báo -->
+{% block extra_css %}
+<style>
+    .booking-wrapper {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr);
+        gap: 2.5rem;
+        padding: 2rem 0 4rem;
+    }
+
+    .booking-card {
+        background: var(--surface);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 30px 60px rgba(47, 85, 212, 0.18);
+        border: 1px solid rgba(78, 115, 223, 0.08);
+    }
+
+    .booking-card h2 {
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+    }
+
+    .booking-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .booking-input,
+    .booking-select {
+        border-radius: 14px;
+        border: 1px solid rgba(78, 115, 223, 0.25);
+        padding: 0.85rem 1rem;
+        font-size: 1rem;
+        transition: border 0.2s ease, box-shadow 0.2s ease;
+        width: 100%;
+    }
+
+    .booking-input:focus,
+    .booking-select:focus {
+        border-color: rgba(78, 115, 223, 0.65);
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.15);
+        outline: none;
+    }
+
+    .booking-summary {
+        background: linear-gradient(160deg, rgba(78, 115, 223, 0.95), rgba(34, 74, 190, 0.85));
+        border-radius: 24px;
+        color: #ffffff;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        box-shadow: 0 32px 65px rgba(34, 74, 190, 0.35);
+    }
+
+    .payment-options {
+        display: grid;
+        gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+        .payment-options {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .payment-card {
+        position: relative;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        padding: 1rem 1.1rem;
+        border-radius: 18px;
+        border: 1px solid rgba(78, 115, 223, 0.25);
+        background: #ffffff;
+        box-shadow: 0 12px 28px rgba(47, 85, 212, 0.08);
+        cursor: pointer;
+        transition: border 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .payment-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 32px rgba(47, 85, 212, 0.18);
+    }
+
+    .payment-card input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .payment-card.selected {
+        border-color: rgba(55, 213, 214, 0.7);
+        box-shadow: 0 20px 36px rgba(55, 213, 214, 0.2);
+    }
+
+    .payment-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(78, 115, 223, 0.16), rgba(78, 115, 223, 0.4));
+        color: #3050c4;
+        font-size: 1.25rem;
+    }
+
+    .payment-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .payment-title {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .payment-desc {
+        font-size: 0.9rem;
+        color: rgba(15, 23, 42, 0.6);
+        line-height: 1.3;
+    }
+
+    .summary-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .summary-header h3 {
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.4rem;
+    }
+
+    .summary-meta {
+        display: grid;
+        gap: 0.6rem;
+        font-size: 0.95rem;
+    }
+
+    .summary-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .summary-total {
+        background: rgba(255, 255, 255, 0.12);
+        padding: 1rem 1.2rem;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 700;
+    }
+
+    .summary-payment {
+        display: grid;
+        gap: 0.4rem;
+        font-size: 0.95rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 18px;
+        padding: 1rem 1.2rem;
+    }
+
+    .book-submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        width: 100%;
+        border: none;
+        border-radius: 16px;
+        padding: 0.95rem 1.2rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: #ffffff;
+        background: linear-gradient(135deg, #4e73df, #37d5d6);
+        box-shadow: 0 24px 44px rgba(47, 85, 212, 0.35);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .book-submit:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        box-shadow: none;
+    }
+
+    .book-submit:not(:disabled):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 30px 55px rgba(47, 85, 212, 0.4);
+    }
+
+    .booking-footer {
+        margin-top: 1.25rem;
+        text-align: center;
+    }
+
+    @media (max-width: 992px) {
+        .booking-wrapper {
+            grid-template-columns: 1fr;
+            padding-bottom: 2rem;
+        }
+        .booking-summary {
+            order: -1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="booking-wrapper">
+    <article class="booking-card">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <p class="text-muted mb-1">Chỉ vài bước để hoàn tất</p>
+                <h2>Đặt tour du lịch</h2>
+            </div>
+            <div class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill">
+                <i class="fas fa-shield-alt me-2"></i>Đặt chỗ an toàn
+            </div>
+        </div>
+
         {% if messages %}
-            <div class="mb-3">
+            <div class="mb-4">
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} text-center">
+                    <div class="alert alert-{{ message.tags }} mb-2">
                         {{ message }}
                     </div>
                 {% endfor %}
             </div>
         {% endif %}
 
-        <form method="POST">
+        <form method="POST" id="booking-form" novalidate>
             {% csrf_token %}
-
-            <!-- Chọn tour -->
-            <div class="mb-3">
-                <label for="tour_id" class="form-label">Chọn Tour</label>
-                <select name="tour_id" id="tour_id" class="form-select" required>
-                    <option value="">-- Chọn tour --</option>
+            <div class="mb-4">
+                <label for="tour_id" class="booking-label">Chọn hành trình</label>
+                <select name="tour_id" id="tour_id" class="booking-select" required>
+                    <option value="">-- Chọn tour bạn muốn trải nghiệm --</option>
                     {% for tour in tours %}
-                        <option value="{{ tour.id_tour }}">
-                            {{ tour.ten_tour }} - {{ tour.gia_tour }}₫ 
-                            (Còn {{ tour.so_cho_toi_da }} chỗ)
+                        <option
+                            value="{{ tour.id_tour }}"
+                            data-price="{{ tour.gia_tour|default:0 }}"
+                            data-title="{{ tour.ten_tour }}"
+                            data-date="{{ tour.ngay_khoi_hanh|date:'d/m/Y' }}"
+                            data-duration="{{ tour.so_ngay_di }}"
+                            data-location="{{ tour.id_dia_diem.ten_dia_diem }}"
+                            data-remaining="{{ tour.so_cho_toi_da|default:'N/A' }}"
+                            {% if tour.id_tour|stringformat:'s' == selected_tour_id|stringformat:'s' %}selected{% endif %}
+                        >
+                            {{ tour.ten_tour }} · {{ tour.gia_tour|floatformat:0|intcomma }}₫/khách
+                            {% if tour.so_cho_toi_da %}- Còn {{ tour.so_cho_toi_da }} chỗ{% endif %}
                         </option>
                     {% endfor %}
                 </select>
             </div>
 
-            <!-- Tên khách -->
-            <div class="mb-3">
-                <label for="ten_khach" class="form-label">Tên khách hàng</label>
-                <input type="text" name="ten_khach" id="ten_khach" class="form-control" placeholder="Nhập tên của bạn" required>
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <label for="ten_khach" class="booking-label">Tên khách hàng</label>
+                    <input type="text" name="ten_khach" id="ten_khach" class="booking-input" value="{{ khach_name }}" placeholder="Nhập tên trên giấy tờ" required>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <label for="so_nguoi" class="booking-label">Số lượng khách</label>
+                    <input type="number" name="so_nguoi" id="so_nguoi" class="booking-input" min="1" value="1" required>
+                    <div class="invalid-feedback d-block" id="quantity-feedback"></div>
+                </div>
             </div>
 
-            <!-- Số người -->
-            <div class="mb-3">
-                <label for="so_nguoi" class="form-label">Số lượng khách</label>
-                <input type="number" name="so_nguoi" id="so_nguoi" class="form-control" min="1" placeholder="Ví dụ: 3" required>
+            <div class="mt-4">
+                <p class="booking-label mb-2">Phương thức thanh toán</p>
+                <div class="payment-options" id="payment-options">
+                    {% for option in payment_methods_display %}
+                        <label class="payment-card{% if option.value == selected_payment_method %} selected{% endif %}" data-value="{{ option.value }}" data-label="{{ option.label }}" data-desc="{{ option.desc }}">
+                            <input type="radio" name="payment_method" value="{{ option.value }}" {% if option.value == selected_payment_method %}checked{% endif %} required>
+                            <div class="payment-icon"><i class="fas {{ option.icon }}"></i></div>
+                            <div class="payment-text">
+                                <span class="payment-title">{{ option.label }}</span>
+                                <span class="payment-desc">{{ option.desc }}</span>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
             </div>
 
-            <button type="submit" class="btn btn-gradient w-100 mb-3">🚀 Đặt Tour</button>
+            <div class="row g-4 mt-1">
+                <div class="col-12 col-lg-6">
+                    <label for="payment_status" class="booking-label">Trạng thái thanh toán</label>
+                    <select name="payment_status" id="payment_status" class="booking-select" required>
+                        {% for status in payment_statuses_display %}
+                            <option value="{{ status.value }}" {% if status.value == selected_payment_status %}selected{% endif %}>{{ status.label }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text text-muted mt-2" style="font-size: 0.9rem;">
+                        Chọn "Đã đặt cọc" khi đã chuyển ít nhất 30% hoặc "Đã thanh toán" khi đã thanh toán đủ.
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <label for="transaction_code" class="booking-label">Mã giao dịch (nếu có)</label>
+                    <input type="text" name="transaction_code" id="transaction_code" class="booking-input" placeholder="VD: MOMO123ABC hoặc MB123456">
+                    <div class="form-text text-muted mt-2" style="font-size: 0.9rem;">
+                        Bắt buộc với chuyển khoản/online khi đã thanh toán hoặc đặt cọc.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <label for="payment_note" class="booking-label">Ghi chú cho bộ phận kế toán</label>
+                <textarea name="payment_note" id="payment_note" class="booking-input" rows="3" placeholder="Ví dụ: Yêu cầu xuất hóa đơn VAT, thanh toán thay cho công ty..."></textarea>
+            </div>
+
+            <div class="booking-footer">
+                <button type="submit" class="book-submit" id="book-submit" disabled>
+                    <i class="fas fa-ticket-alt"></i>
+                    Đặt tour ngay
+                </button>
+                <div class="mt-3">
+                    <a href="{% url 'danh_sach_tour' %}" class="text-decoration-none fw-semibold">
+                        <i class="fas fa-arrow-left me-1"></i>Tiếp tục khám phá tour khác
+                    </a>
+                </div>
+            </div>
         </form>
+    </article>
 
-        <!-- Nút quay về -->
-        <div class="text-center">
-           <a href="{% url 'danh_sach_tour' %}" class="btn btn-secondary">⬅️ Quay lại trang chủ</a>
-
+    <aside class="booking-summary" id="booking-summary">
+        <div class="summary-header">
+            <h3 id="summary-title">Chưa chọn tour</h3>
+            <span class="badge bg-light text-primary fw-semibold" id="summary-duration">--</span>
         </div>
-    </div>
-</div>
 
-</body>
-</html>
+        <div class="summary-meta" id="summary-meta">
+            <span><i class="fas fa-calendar-day"></i> Chọn tour để xem ngày khởi hành.</span>
+            <span><i class="fas fa-map-marker-alt"></i> Điểm đến sẽ hiển thị tại đây.</span>
+            <span><i class="fas fa-users"></i> Số chỗ trống cập nhật liên tục.</span>
+        </div>
+
+        <div class="summary-payment" id="summary-payment">
+            <span><i class="fas fa-money-check-alt me-2"></i>Phương thức: <strong>--</strong></span>
+            <span><i class="fas fa-receipt me-2"></i>Trạng thái: <strong>--</strong></span>
+            <span><i class="fas fa-piggy-bank me-2"></i>Đề xuất đặt cọc 30%: <strong>0₫</strong></span>
+        </div>
+
+        <div class="summary-total">
+            <span>Tổng tạm tính</span>
+            <span id="summary-total">0₫</span>
+        </div>
+
+        <p class="mb-0" style="font-size: 0.9rem; opacity: 0.85;">
+            Giá đã bao gồm thuế và các ưu đãi hiện hành. Đặt chỗ của bạn sẽ được giữ trong 24 giờ.
+        </p>
+    </aside>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const tourSelect = document.getElementById('tour_id');
+    const guestInput = document.getElementById('ten_khach');
+    const quantityInput = document.getElementById('so_nguoi');
+    const submitBtn = document.getElementById('book-submit');
+    const summaryTitle = document.getElementById('summary-title');
+    const summaryDuration = document.getElementById('summary-duration');
+    const summaryMeta = document.getElementById('summary-meta');
+    const summaryTotal = document.getElementById('summary-total');
+    const quantityFeedback = document.getElementById('quantity-feedback');
+    const paymentCards = document.querySelectorAll('.payment-card');
+    const paymentInputs = document.querySelectorAll('input[name="payment_method"]');
+    const paymentStatusSelect = document.getElementById('payment_status');
+    const paymentSummary = document.getElementById('summary-payment');
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value || 0);
+    }
+
+    function getActivePaymentCard() {
+        const checked = document.querySelector('.payment-card input[name="payment_method"]:checked');
+        return checked ? checked.closest('.payment-card') : null;
+    }
+
+    function updatePaymentCardsState() {
+        paymentCards.forEach((card) => {
+            const input = card.querySelector('input[name="payment_method"]');
+            if (input && input.checked) {
+                card.classList.add('selected');
+            } else {
+                card.classList.remove('selected');
+            }
+        });
+    }
+
+    function renderPaymentSummary(totalAmount) {
+        if (!paymentSummary) {
+            return;
+        }
+        const activeCard = getActivePaymentCard();
+        const paymentLabel = activeCard ? activeCard.dataset.label : '--';
+        const statusIndex = paymentStatusSelect ? paymentStatusSelect.selectedIndex : -1;
+        const statusOption = statusIndex >= 0 ? paymentStatusSelect.options[statusIndex] : null;
+        const statusLabel = statusOption ? statusOption.textContent.trim() : '--';
+        const depositAmount = totalAmount ? totalAmount * 0.3 : 0;
+
+        paymentSummary.innerHTML = `
+            <span><i class="fas fa-money-check-alt me-2"></i>Phương thức: <strong>${paymentLabel}</strong></span>
+            <span><i class="fas fa-receipt me-2"></i>Trạng thái: <strong>${statusLabel}</strong></span>
+            <span><i class="fas fa-piggy-bank me-2"></i>Đề xuất đặt cọc 30%: <strong>${formatCurrency(depositAmount)}</strong></span>
+        `;
+    }
+
+    function renderSummary() {
+        const option = tourSelect.options[tourSelect.selectedIndex];
+        const qty = parseInt(quantityInput.value, 10);
+        const price = parseFloat(option?.dataset.price || 0);
+        let isValid = true;
+        let feedbackMessage = '';
+
+        if (!option || !option.value) {
+            submitBtn.disabled = true;
+            summaryTitle.textContent = 'Chưa chọn tour';
+            summaryDuration.textContent = '--';
+            summaryMeta.innerHTML = `
+                <span><i class="fas fa-calendar-day"></i> Chọn tour để xem ngày khởi hành.</span>
+                <span><i class="fas fa-map-marker-alt"></i> Điểm đến sẽ hiển thị tại đây.</span>
+                <span><i class="fas fa-users"></i> Số chỗ trống cập nhật liên tục.</span>
+            `;
+            summaryTotal.textContent = formatCurrency(0);
+            quantityFeedback.textContent = '';
+            quantityFeedback.classList.remove('text-danger');
+            quantityInput.setCustomValidity('');
+            renderPaymentSummary(0);
+            return;
+        }
+
+        const remaining = option.dataset.remaining;
+        const duration = option.dataset.duration ? `${option.dataset.duration} ngày` : '--';
+        summaryTitle.textContent = option.dataset.title || 'Tour được chọn';
+        summaryDuration.textContent = duration;
+        summaryMeta.innerHTML = `
+            <span><i class="fas fa-calendar-day"></i> Khởi hành: ${option.dataset.date || 'Đang cập nhật'}</span>
+            <span><i class="fas fa-map-marker-alt"></i> Điểm đến: ${option.dataset.location || 'Đang cập nhật'}</span>
+            <span><i class="fas fa-users"></i> Còn ${remaining || '---'} chỗ</span>
+        `;
+
+        const remainingNumber = parseInt(remaining, 10);
+        if (!Number.isNaN(remainingNumber) && qty > remainingNumber) {
+            isValid = false;
+            feedbackMessage = `Số lượng khách vượt quá số chỗ còn lại (chỉ còn ${remainingNumber} chỗ).`;
+        } else if (!qty || qty <= 0) {
+            isValid = false;
+            feedbackMessage = 'Vui lòng nhập số lượng khách hợp lệ.';
+        }
+
+        const total = price * (Number.isNaN(qty) ? 0 : qty);
+        summaryTotal.textContent = formatCurrency(total);
+        submitBtn.disabled = !isValid;
+        renderPaymentSummary(total);
+
+        if (feedbackMessage) {
+            quantityInput.setCustomValidity(feedbackMessage);
+            quantityFeedback.textContent = feedbackMessage;
+            quantityFeedback.classList.add('text-danger');
+        } else {
+            quantityInput.setCustomValidity('');
+            quantityFeedback.textContent = '';
+            quantityFeedback.classList.remove('text-danger');
+        }
+    }
+
+    tourSelect.addEventListener('change', renderSummary);
+    quantityInput.addEventListener('input', renderSummary);
+    paymentInputs.forEach((input) => {
+        input.addEventListener('change', () => {
+            updatePaymentCardsState();
+            renderSummary();
+        });
+    });
+    if (paymentStatusSelect) {
+        paymentStatusSelect.addEventListener('change', renderSummary);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (guestInput.value.trim() !== '') {
+            guestInput.dispatchEvent(new Event('input'));
+        }
+        updatePaymentCardsState();
+        renderSummary();
+    });
+</script>
+{% endblock %}
